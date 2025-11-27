@@ -1,0 +1,38 @@
+schemaVersion: 2.2.2
+metadata:
+  name: cpp
+components:
+  - name: tools
+    container:
+      image: quay.io/devfile/universal-developer-image:ubi8-latest
+      memoryLimit: 1G
+      mountSources: true
+      volumeMounts:
+        - name: venv
+          path: /home/user/.venv
+        - name: test-pip-config
+          path: /home/user/.config/pip
+  - name: test-pip-config
+    volume:
+      size: 10Mi
+  - name: venv
+    volume:
+      size: 1Gi
+commands:
+  - id: build
+    exec:
+      label: "Build application"
+      component: tools
+      workingDir: "${PROJECT_SOURCE}"
+      commandLine: g++ -g hello.cpp -o hello.out && echo "Build complete"
+      group:
+        kind: build
+        isDefault: true
+  - id: run
+    exec:
+      label: "Run application"
+      component: tools
+      workingDir: "${PROJECT_SOURCE}"
+      commandLine: "./hello.out"
+      group:
+        kind: run
